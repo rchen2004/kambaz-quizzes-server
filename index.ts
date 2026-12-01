@@ -42,7 +42,7 @@ Hello(app);
 Lab5(app);
 UserRoutes(app);
 CourseRoutes(app);
-ModuleRoutes(app, db);
+ModuleRoutes(app);
 AssignmentRoutes(app, db);
 EnrollmentRoutes(app);
 PeopleRoutes(app, db);
