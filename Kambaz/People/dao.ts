@@ -1,35 +1,39 @@
 import { v4 as uuidv4 } from "uuid";
+import userModel from "../Users/model";
+import enrollmentModel from "../Enrollments/model";
 
-export default function PeopleDao(db) {
-  let { users } = db;
-
-  const findPeopleForCourse = (courseId) => {
-    const userIds = db.enrollments
-      .filter((enrollment) => enrollment.course === courseId)
-      .map((enrollment) => enrollment.user);
-    return users.filter((user) => userIds.includes(user._id));
+export default function PeopleDao() {
+  const findPeopleForCourse = async (courseId) => {
+    const enrollments = await enrollmentModel.find({ course: courseId }).populate("user");
+    return enrollments.map((enrollment) => enrollment.user).filter(Boolean);
   };
 
-  const findPersonById = (personId) => users.find((user) => user._id === personId);
+  const findPersonById = (personId) => userModel.findById(personId);
 
-  const findPersonByUsername = (username) =>
-    users.find((user) => user.username === username);
+  const findPersonByUsername = (username) => userModel.findOne({ username });
 
-  const createPersonInCourse = (person, courseId) => {
-    const newPerson = { ...person, _id: uuidv4() };
-    users = [...users, newPerson];
-    db.enrollments.push({ _id: uuidv4(), user: newPerson._id, course: courseId });
+  const createPersonInCourse = async (person, courseId) => {
+    const newPerson = await userModel.create({
+      ...person,
+      password: person.password || "password",
+      _id: uuidv4(),
+    });
+    await enrollmentModel.create({
+      _id: `${newPerson._id}-${courseId}`,
+      user: newPerson._id,
+      course: courseId,
+    });
     return newPerson;
   };
 
   const updatePerson = (personId, person) =>
-    (users = users.map((u) => (u._id === personId ? person : u)));
+    userModel.updateOne({ _id: personId }, { $set: person });
 
-  const deletePerson = (personId) => {
-    users = users.filter((u) => u._id !== personId);
-    db.enrollments = db.enrollments.filter((e) => e.user !== personId);
+  const deletePerson = async (personId) => {
+    await enrollmentModel.deleteMany({ user: personId });
+    return userModel.deleteOne({ _id: personId });
   };
-  
+
   return {
     findPeopleForCourse, findPersonById, findPersonByUsername,
     createPersonInCourse, updatePerson, deletePerson,

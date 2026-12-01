@@ -45,5 +45,5 @@ CourseRoutes(app);
 ModuleRoutes(app);
 AssignmentRoutes(app, db);
 EnrollmentRoutes(app);
-PeopleRoutes(app, db);
+PeopleRoutes(app);
 app.listen(process.env.PORT || 4000);
