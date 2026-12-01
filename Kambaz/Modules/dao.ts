@@ -12,6 +12,10 @@ export default function ModulesDao() {
     return model.create(newModule);
   }
 
+  function deleteModulesForCourse(courseId) {
+    return model.deleteMany({ course: courseId });
+  }
+
   function deleteModule(moduleId) {
     return model.deleteOne({ _id: moduleId });
   }
@@ -22,6 +26,6 @@ export default function ModulesDao() {
   
   return {
     findModulesForCourse, createModule,
-    deleteModule, updateModule,
+    deleteModule, updateModule, deleteModulesForCourse,
   };
 }

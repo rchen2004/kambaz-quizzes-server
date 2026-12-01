@@ -1,9 +1,13 @@
 import CoursesDao from "./dao";
 import EnrollmentsDao from "../Enrollments/dao";
+import ModulesDao from "../Modules/dao";
+import AssignmentsDao from "../Assignments/dao";
 
 export default function CourseRoutes(app) {
   const dao = CoursesDao();
   const enrollmentsDao = EnrollmentsDao();
+  const modulesDao = ModulesDao();
+  const assignmentsDao = AssignmentsDao();
   
   const findAllCourses = async (req, res) => {
     res.json(await dao.findAllCourses());
@@ -34,6 +38,8 @@ export default function CourseRoutes(app) {
   const deleteCourse = async (req, res) => {
     const { courseId } = req.params;
     await enrollmentsDao.unenrollAllUsersFromCourse(courseId);
+    await modulesDao.deleteModulesForCourse(courseId);
+    await assignmentsDao.deleteAssignmentsForCourse(courseId);
     const status = await dao.deleteCourse(courseId);
     res.send(status);
   };
