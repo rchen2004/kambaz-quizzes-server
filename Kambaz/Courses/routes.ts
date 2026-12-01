@@ -19,16 +19,21 @@ export default function CourseRoutes(app) {
       }
       userId = currentUser._id;
     }
-    res.json(await dao.findCoursesForEnrolledUser(userId));
+    res.json(await enrollmentsDao.findCoursesForUser(userId));
   };
 
   const createCourse = async (req, res) => {
     const newCourse = await dao.createCourse(req.body);
+    const currentUser = req.session["currentUser"];
+    if (currentUser) {
+      await enrollmentsDao.enrollUserInCourse(currentUser._id, newCourse._id);
+    }
     res.json(newCourse);
   };
 
   const deleteCourse = async (req, res) => {
     const { courseId } = req.params;
+    await enrollmentsDao.unenrollAllUsersFromCourse(courseId);
     const status = await dao.deleteCourse(courseId);
     res.send(status);
   };
