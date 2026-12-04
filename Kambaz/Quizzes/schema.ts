@@ -50,7 +50,12 @@ const quizSchema = new mongoose.Schema(
     timeLimit: { type: Number, default: 20 }, // minutes
     multipleAttempts: { type: Boolean, default: false },
     howManyAttempts: { type: Number, default: 1 },
-    showCorrectAnswers: { type: String, default: "" },
+    // If and when students see the answer key
+    showCorrectAnswers: {
+      type: String,
+      enum: ["NEVER", "IMMEDIATELY", "AFTER_LAST_ATTEMPT", "AFTER_DUE_DATE"],
+      default: "IMMEDIATELY",
+    },
     accessCode: { type: String, default: "" },
     oneQuestionAtATime: { type: Boolean, default: true },
     webcamRequired: { type: Boolean, default: false },

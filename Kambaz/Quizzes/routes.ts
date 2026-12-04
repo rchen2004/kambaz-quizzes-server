@@ -1,9 +1,11 @@
 import QuizzesDao from "./dao";
+import QuizAttemptsDao from "../QuizAttempts/dao";
 
 const EDITOR_ROLES = ["FACULTY", "ADMIN"];
 
 export default function QuizRoutes(app) {
   const dao = QuizzesDao();
+  const attemptsDao = QuizAttemptsDao();
 
   const currentUser = (req) => req.session["currentUser"];
   const canEdit = (req) => EDITOR_ROLES.includes(currentUser(req)?.role);
@@ -73,11 +75,13 @@ export default function QuizRoutes(app) {
 
   const deleteQuiz = async (req, res) => {
     if (!requireEditor(req, res)) return;
-    const status = await dao.deleteQuiz(req.params.quizId);
+    const { quizId } = req.params;
+    const status = await dao.deleteQuiz(quizId);
     if (status.deletedCount === 0) {
       res.sendStatus(404);
       return;
     }
+    await attemptsDao.deleteAttemptsForQuiz(quizId);
     res.send(status);
   };
 
