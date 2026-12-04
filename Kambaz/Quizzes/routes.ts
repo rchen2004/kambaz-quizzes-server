@@ -23,9 +23,11 @@ export default function QuizRoutes(app) {
     return true;
   };
 
-  // Remove answer key for students taking the quiz
-  const withoutAnswers = (quiz) => ({
+  // Remove the answer key and access code for students taking the quiz.
+  // requiresAccessCode tells the Take page whether to ask for the code.
+  const withoutAnswers = ({ accessCode, ...quiz }) => ({
     ...quiz,
+    requiresAccessCode: Boolean(accessCode),
     questions: (quiz.questions ?? []).map(
       ({ correctAnswer, possibleAnswers, choices, ...question }) => ({
         ...question,
@@ -34,13 +36,19 @@ export default function QuizRoutes(app) {
     ),
   });
 
+  // Editors get the full quiz, plus the same flag students get
+  const forEditor = (quiz) => ({
+    ...quiz,
+    requiresAccessCode: Boolean(quiz.accessCode),
+  });
+
   const findQuizzesForCourse = async (req, res) => {
     const { courseId } = req.params;
     const editor = canEdit(req);
     const quizzes = await dao.findQuizzesForCourse(courseId, {
       publishedOnly: !editor,
     });
-    res.json(editor ? quizzes : quizzes.map(withoutAnswers));
+    res.json(quizzes.map(editor ? forEditor : withoutAnswers));
   };
 
   const findQuizById = async (req, res) => {
@@ -50,7 +58,7 @@ export default function QuizRoutes(app) {
       res.sendStatus(404);
       return;
     }
-    res.json(editor ? quiz : withoutAnswers(quiz));
+    res.json(editor ? forEditor(quiz) : withoutAnswers(quiz));
   };
 
   const createQuizForCourse = async (req, res) => {

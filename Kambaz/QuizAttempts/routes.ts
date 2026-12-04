@@ -90,6 +90,24 @@ export default function QuizAttemptRoutes(app) {
     res.json(present(attempt, quiz));
   };
 
+  // Checks the access code before the student starts
+  const checkAccessCode = async (req, res) => {
+    if (!currentUser(req)) {
+      res.sendStatus(401);
+      return;
+    }
+    const quiz = await quizzesDao.findQuizById(req.params.quizId);
+    if (!quiz || (!quiz.published && !canEdit(req))) {
+      res.sendStatus(404);
+      return;
+    }
+    if (quiz.accessCode && req.body?.accessCode !== quiz.accessCode) {
+      res.status(403).json({ message: "Incorrect access code" });
+      return;
+    }
+    res.sendStatus(204);
+  };
+
   // Faculty preview - score the answers like a regular attempt but don't save
   const previewAttempt = async (req, res) => {
     if (!currentUser(req)) {
@@ -140,6 +158,7 @@ export default function QuizAttemptRoutes(app) {
   };
 
   app.post("/api/quizzes/:quizId/attempts", submitAttempt);
+  app.post("/api/quizzes/:quizId/access-code", checkAccessCode);
   app.post("/api/quizzes/:quizId/preview", previewAttempt);
   app.get("/api/quizzes/:quizId/attempts/latest", findMyLatestAttempt);
   app.get(
