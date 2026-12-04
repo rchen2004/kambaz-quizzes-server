@@ -2,12 +2,16 @@ import CoursesDao from "./dao";
 import EnrollmentsDao from "../Enrollments/dao";
 import ModulesDao from "../Modules/dao";
 import AssignmentsDao from "../Assignments/dao";
+import QuizzesDao from "../Quizzes/dao";
+import QuizAttemptsDao from "../QuizAttempts/dao";
 
 export default function CourseRoutes(app) {
   const dao = CoursesDao();
   const enrollmentsDao = EnrollmentsDao();
   const modulesDao = ModulesDao();
   const assignmentsDao = AssignmentsDao();
+  const quizzesDao = QuizzesDao();
+  const quizAttemptsDao = QuizAttemptsDao();
   
   const findAllCourses = async (req, res) => {
     res.json(await dao.findAllCourses());
@@ -40,6 +44,8 @@ export default function CourseRoutes(app) {
     await enrollmentsDao.unenrollAllUsersFromCourse(courseId);
     await modulesDao.deleteModulesForCourse(courseId);
     await assignmentsDao.deleteAssignmentsForCourse(courseId);
+    await quizzesDao.deleteQuizzesForCourse(courseId);
+    await quizAttemptsDao.deleteAttemptsForCourse(courseId);
     const status = await dao.deleteCourse(courseId);
     res.send(status);
   };
